@@ -1,0 +1,11 @@
+---
+layout: null
+---
+<!-- Local fallback. GitHub Pages also lists files added to assets/audio/. -->
+round_1.mp3 round_2.mp3 round_3.mp3 fight.mp3 you_win.mp3 you_lose.mp3
+{% for sound in site.static_files %}
+  {% if sound.path contains '/assets/audio/' %}
+    {% assign relative = sound.path | split: '/assets/audio/' | last %}
+    {% unless relative contains '/' %}{{ sound.name }}{% endunless %}
+  {% endif %}
+{% endfor %}

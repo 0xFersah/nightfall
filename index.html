@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060912">
+  <title>NIGHTFALL</title>
+  <link rel="icon" href="assets/eclipse.svg">
+  <link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="stage">
+    <canvas id="world" aria-label="Nightfall arena"></canvas>
+    <section id="hud" hidden>
+      <div id="life"></div>
+      <div id="timer"><b>60</b></div>
+      <div id="meters"></div>
+    </section>
+    <section id="banner" aria-live="polite" hidden></section>
+    <div id="caption" hidden>
+      <small></small>
+      <div><strong class="gold"></strong><kbd></kbd></div>
+    </div>
+    <section id="title" hidden>
+      <div class="crest"><img src="assets/eclipse.svg" alt=""></div>
+      <h1 class="gold"><span>N</span>IGHTFAL<span>L</span></h1>
+      <div class="filigree"><i></i></div>
+      <p id="credit" hidden>built with GPT-6.3 Astra</p>
+      <p id="invitation" hidden>Play in your browser</p>
+    </section>
+    <button id="choose" title="Switch fighter (← / →)" hidden>‹ &nbsp;Play as <b></b>&nbsp; ›</button>
+    <button id="start" class="primary" hidden>Start fight <kbd>Enter</kbd></button>
+    <div id="arenas" role="group" aria-label="Choose arena" title="Select arena (↑ / ↓)" hidden></div>
+    <div id="transition"></div>
+    <nav hidden>
+      <button id="help"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h2M4 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg>Controls</button>
+      <a href="?demo=1" id="demo"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Watch demo</a>
+      <a href="?showcase=1" id="showcase"><svg viewBox="0 0 24 24"><path d="M3 5v14l10-7ZM13 5l9 7-9 7"/></svg>Watch showcase</a>
+      <button id="mute" aria-label="Mute sound" title="Mute all sound">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M15 9q3 3 0 6M18 6q6 6 0 12"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    </nav>
+    <section id="pause" hidden>
+      <article>
+        <h2 class="gold">Controls</h2>
+        <p>← <span data-name="0"></span> &nbsp; · &nbsp; <span data-name="1"></span> → &nbsp; · &nbsp; Enter to fight</p>
+        <div class="moves">
+          <div>
+            <h3>Movement</h3>
+            <dl>
+              <dt>Move left / right</dt><dd><kbd>A</kbd> / <kbd>D</kbd></dd>
+              <dt>Dash</dt><dd><kbd>Shift</kbd> + <kbd>A</kbd> / <kbd>D</kbd></dd>
+              <dt>Block high &amp; low</dt><dd>Hold <kbd>S</kbd></dd>
+              <dt>Dodge</dt><dd><kbd>Space</kbd></dd>
+              <dt>Backflip</dt><dd><kbd>A</kbd> + <kbd>Space</kbd></dd>
+            </dl>
+            <h3>In the air</h3>
+            <dl>
+              <dt>Jump</dt><dd><kbd>W</kbd></dd>
+              <dt>Jump left / right</dt><dd><kbd>A</kbd> / <kbd>D</kbd> + <kbd>W</kbd></dd>
+              <dt>Air punch</dt><dd><kbd>J</kbd></dd>
+              <dt>Flying kick</dt><dd><kbd>K</kbd></dd>
+              <dt>Dive kick</dt><dd><kbd>L</kbd></dd>
+            </dl>
+          </div>
+          <div>
+            <h3>Attacks</h3>
+            <dl>
+              <dt>Punch</dt><dd><kbd>J</kbd></dd>
+              <dt>Punch combo</dt><dd><kbd>J</kbd> <kbd>J</kbd> <kbd>J</kbd></dd>
+              <dt>Roundhouse</dt><dd><kbd>K</kbd></dd>
+              <dt>Heavy elbow</dt><dd><kbd>L</kbd></dd>
+              <dt>Low kick</dt><dd><kbd>S</kbd> + <kbd>K</kbd></dd>
+            </dl>
+            <h3>Advanced</h3>
+            <dl>
+              <dt>Uppercut launcher</dt><dd><kbd>S</kbd> + <kbd>J</kbd></dd>
+              <dt>Capoeira launcher</dt><dd><kbd>Q</kbd></dd>
+              <dt>Rolling kick</dt><dd><kbd>O</kbd></dd>
+              <dt>Super · full meter</dt><dd><kbd>I</kbd></dd>
+            </dl>
+            <small>After a launch, release S and tap J as they fall for up to three more hits.</small>
+          </div>
+          <div>
+            <h3 data-name="0"></h3>
+            <dl>
+              <dt>Void Orb</dt><dd><kbd>E</kbd></dd>
+              <dt>Shadow Step</dt><dd><kbd data-move="shadow">A</kbd> + <kbd>E</kbd></dd>
+              <dt>Hurricane</dt><dd><kbd data-move="hurricane_kick">D</kbd> + <kbd>E</kbd></dd>
+              <dt>Hollow Slam</dt><dd><kbd>S</kbd> + <kbd>E</kbd></dd>
+            </dl>
+            <h3 data-name="1"></h3>
+            <dl>
+              <dt>Blood Swarm</dt><dd><kbd>E</kbd></dd>
+              <dt>Bat Cloak</dt><dd><kbd data-move="cloak">D</kbd> + <kbd>E</kbd></dd>
+              <dt>Crimson Lunge</dt><dd><kbd data-move="crimson">A</kbd> + <kbd>E</kbd></dd>
+              <dt>Crimson Geyser</dt><dd><kbd>S</kbd> + <kbd>E</kbd></dd>
+            </dl>
+            <small>Hold the first key, then tap E. The keys shown here change when the fighters switch sides.</small>
+          </div>
+          <div>
+            <h3><span data-name="1"></span> · Swords</h3>
+            <dl>
+              <dt>Draw / sheathe</dt><dd><kbd>G</kbd></dd>
+              <dt>Quick slash</dt><dd><kbd>J</kbd></dd>
+              <dt>Sword combo</dt><dd><kbd>J</kbd> <kbd>J</kbd> <kbd>J</kbd></dd>
+              <dt>Leaping strike</dt><dd><kbd>K</kbd></dd>
+              <dt>Lunging slash</dt><dd><kbd>L</kbd></dd>
+              <dt>Sword block</dt><dd>Hold <kbd>S</kbd></dd>
+              <dt>Sword super</dt><dd><kbd>I</kbd></dd>
+            </dl>
+            <small>Draw both blades for 40% more reach. Specials stay available. A knockdown returns both blades to your belt.</small>
+          </div>
+        </div>
+        <p>Esc &nbsp; Pause &nbsp; · &nbsp; M &nbsp; Music &nbsp; · &nbsp; F &nbsp; Fullscreen &nbsp; · &nbsp; R &nbsp; Replay demo or showcase</p>
+        <button id="resume" class="primary">Resume</button>
+      </article>
+    </section>
+    <section id="loader">
+      <img src="assets/eclipse.svg" alt="">
+      <h2 class="gold">NIGHTFALL</h2>
+      <div class="track"><i></i></div>
+      <p>Loading arena &nbsp; <span>0%</span></p>
+    </section>
+  </main>
+  <script type="module">
+    import('./src/main.js').catch(error => {
+      document.querySelector('#loader p').textContent = 'Unable to load the arena. Check your connection and reload.';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
